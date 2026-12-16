@@ -63,6 +63,10 @@ struct SettingsView: View {
                 Text("Timer presets")
             } footer: {
                 Text("Shown as quick-start chips in the menu bar panel.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Section {
@@ -83,10 +87,14 @@ struct SettingsView: View {
                 Text("Pomodoro")
             } footer: {
                 Text("Each phase ends with a full-screen alert. The next phase never starts automatically.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 380, height: 680)
+        .frame(width: 380, height: 600)
         .onAppear { launch.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { notification in
             guard let window = notification.object as? NSWindow, window.title == "FocusTimer Settings" else { return }

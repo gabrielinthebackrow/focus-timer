@@ -24,10 +24,11 @@ struct OverlayView: View {
                     Text(content.detail)
                         .font(.title3)
                         .fontDesign(.rounded)
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(.white.opacity(0.85))
                 }
                 .multilineTextAlignment(.center)
-                .shadow(color: .black.opacity(0.45), radius: 12, y: 2)
+                .shadow(color: .black.opacity(0.5), radius: 2, y: 1)
+                .shadow(color: .black.opacity(0.6), radius: 18)
 
                 HStack(spacing: 12) {
                     Button {
@@ -80,7 +81,9 @@ struct OverlayView: View {
         }
         .font(.caption)
         .fontDesign(.rounded)
-        .foregroundStyle(.white.opacity(0.45))
+        .foregroundStyle(.white.opacity(0.6))
+        .shadow(color: .black.opacity(0.5), radius: 2, y: 1)
+        .shadow(color: .black.opacity(0.6), radius: 18)
     }
 
     private func hintItem(key: String, title: String) -> some View {

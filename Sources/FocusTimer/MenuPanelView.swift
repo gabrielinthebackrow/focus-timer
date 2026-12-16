@@ -24,7 +24,9 @@ struct MenuPanelView: View {
         @Bindable var customMinutes = customMinutes
 
         VStack(spacing: 16) {
-            header
+            if model.engine.state == .idle {
+                header
+            }
             hero
             if model.mode == .pomodoro {
                 cycleDots
@@ -187,9 +189,11 @@ struct MenuPanelView: View {
             } label: {
                 Image(systemName: resume ? "play.fill" : "pause.fill")
                     .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.white)
                     .frame(width: 48, height: 48)
                     .contentShape(Circle())
             }
+            .buttonStyle(.plain)
             .prominentCircleButton()
             .help(resume ? "Resume" : "Pause")
             .accessibilityLabel(resume ? "Resume" : "Pause")
@@ -197,18 +201,15 @@ struct MenuPanelView: View {
             Button {
                 model.addFiveMinutes()
             } label: {
-                HStack(spacing: 1) {
-                    Image(systemName: "plus")
-                    Text("+5")
-                }
-                .font(.system(size: 10, weight: .semibold))
-                .frame(width: 36, height: 36)
-                .contentShape(Circle())
+                Text("+5")
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .frame(width: 36, height: 36)
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .circularGlassIcon()
             .help("Add 5 minutes")
-            .accessibilityLabel("+5")
+            .accessibilityLabel("Add 5 minutes")
         }
         .frame(maxWidth: .infinity)
     }
@@ -246,6 +247,9 @@ struct MenuPanelView: View {
         if model.engine.isActive {
             return TimeFormat.clock(model.engine.remaining(at: model.now))
         }
+        if model.engine.state == .finished {
+            return "00:00"
+        }
         if model.mode == .single {
             let minutes = customMinutes.minutes ?? 25
             return TimeFormat.clock(TimeInterval(minutes * 60))
@@ -254,6 +258,7 @@ struct MenuPanelView: View {
     }
 
     private var progress: CGFloat {
+        if model.engine.state == .finished { return 0 }
         guard model.engine.isActive, model.engine.sessionLength > 0 else { return 1 }
         let ratio = model.engine.remaining(at: model.now) / model.engine.sessionLength
         return CGFloat(min(max(ratio, 0), 1))
@@ -305,12 +310,10 @@ private struct ProminentCircleButton: ViewModifier {
     func body(content: Content) -> some View {
         if #available(macOS 26, *) {
             content
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.circle)
+                .glassEffect(.regular.tint(.accentColor).interactive(), in: .circle)
         } else {
             content
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.circle)
+                .background(Circle().fill(Color.accentColor))
         }
     }
 }
