@@ -28,9 +28,9 @@ public struct Preferences: Equatable, Sendable {
 
     public func duration(of phase: PomodoroPhase) -> TimeInterval {
         switch phase {
-        case .focus: return TimeInterval(focusMinutes * 60)
-        case .shortBreak: return TimeInterval(shortBreakMinutes * 60)
-        case .longBreak: return TimeInterval(longBreakMinutes * 60)
+        case .focus: return TimeInterval(min(max(focusMinutes, 1), 240)) * 60
+        case .shortBreak: return TimeInterval(min(max(shortBreakMinutes, 1), 120)) * 60
+        case .longBreak: return TimeInterval(min(max(longBreakMinutes, 1), 240)) * 60
         }
     }
 
@@ -43,21 +43,22 @@ public struct Preferences: Equatable, Sendable {
             let defaults = Preferences().presets
             var normalized: [Int] = []
             for index in 0..<3 {
-                normalized.append(index < presets.count ? presets[index] : defaults[index])
+                let value = index < presets.count ? presets[index] : defaults[index]
+                normalized.append(min(max(value, 1), 600))
             }
             prefs.presets = normalized
         }
         if let focus = store.object(forKey: "focusMinutes") as? Int {
-            prefs.focusMinutes = max(1, focus)
+            prefs.focusMinutes = min(max(focus, 1), 240)
         }
         if let shortBreak = store.object(forKey: "shortBreakMinutes") as? Int {
-            prefs.shortBreakMinutes = max(1, shortBreak)
+            prefs.shortBreakMinutes = min(max(shortBreak, 1), 120)
         }
         if let longBreak = store.object(forKey: "longBreakMinutes") as? Int {
-            prefs.longBreakMinutes = max(1, longBreak)
+            prefs.longBreakMinutes = min(max(longBreak, 1), 240)
         }
         if let sessions = store.object(forKey: "sessionsBeforeLongBreak") as? Int {
-            prefs.sessionsBeforeLongBreak = max(1, sessions)
+            prefs.sessionsBeforeLongBreak = min(max(sessions, 1), 12)
         }
         return prefs
     }

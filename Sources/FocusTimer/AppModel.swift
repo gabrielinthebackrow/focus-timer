@@ -9,16 +9,7 @@ final class AppModel {
         case single, pomodoro
     }
 
-    var mode: Mode {
-        didSet {
-            guard mode != oldValue else { return }
-            guard engine.state == .idle else {
-                mode = oldValue
-                return
-            }
-            UserDefaults.standard.set(mode.rawValue, forKey: "mode")
-        }
-    }
+    private(set) var mode: Mode
 
     var preferences: Preferences {
         didSet {
@@ -73,6 +64,12 @@ final class AppModel {
             phase: activeIsPomodoro ? cycle.phase : nil,
             paused: engine.isPaused
         )
+    }
+
+    func setMode(_ newMode: Mode) {
+        guard engine.state == .idle, mode != newMode else { return }
+        mode = newMode
+        UserDefaults.standard.set(mode.rawValue, forKey: "mode")
     }
 
     nonisolated static let customMinutesRange = 1...600

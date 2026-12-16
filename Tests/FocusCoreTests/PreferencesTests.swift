@@ -89,6 +89,23 @@ final class MemoryStore: KeyValueStore {
         #expect(prefs.sessionsBeforeLongBreak == 1)
     }
 
+    @Test func loadedValuesAreClampedToAllowedRanges() {
+        let store = MemoryStore()
+        let huge = 200_000_000_000_000_000
+        store.set(huge, forKey: "focusMinutes")
+        store.set(huge, forKey: "shortBreakMinutes")
+        store.set(huge, forKey: "longBreakMinutes")
+        store.set(huge, forKey: "sessionsBeforeLongBreak")
+        store.set([0, 601, huge], forKey: "presets")
+        let prefs = Preferences.load(from: store)
+        #expect(prefs.focusMinutes == 240)
+        #expect(prefs.shortBreakMinutes == 120)
+        #expect(prefs.longBreakMinutes == 240)
+        #expect(prefs.sessionsBeforeLongBreak == 12)
+        #expect(prefs.presets == [1, 600, 600])
+        #expect(prefs.duration(of: .focus) == 14_400)
+    }
+
     @Test func presetsAreTruncatedToThree() {
         let store = MemoryStore()
         store.set([10, 20, 30, 40, 50], forKey: "presets")

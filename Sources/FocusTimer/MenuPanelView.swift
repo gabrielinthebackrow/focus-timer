@@ -21,11 +21,13 @@ struct MenuPanelView: View {
     private let customMinutes = CustomMinutes()
 
     var body: some View {
-        @Bindable var model = model
         @Bindable var customMinutes = customMinutes
 
         VStack(alignment: .leading, spacing: 12) {
-            Picker("Mode", selection: $model.mode) {
+            Picker("Mode", selection: Binding(
+                get: { model.mode },
+                set: { model.setMode($0) }
+            )) {
                 Text("Single timer").tag(AppModel.Mode.single)
                 Text("Pomodoro").tag(AppModel.Mode.pomodoro)
             }
