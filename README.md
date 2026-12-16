@@ -6,7 +6,7 @@ A personal macOS menu bar timer for focused study and research sessions; when a 
 
 ## Screenshots
 
-<img src="docs/images/overlay-pomodoro.png" width="100%" alt="End-of-session alert">
+<img src="docs/images/overlay.png" width="100%" alt="End-of-session alert">
 
 <table>
   <tr>
