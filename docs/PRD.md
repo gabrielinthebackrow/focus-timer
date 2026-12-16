@@ -25,9 +25,10 @@ Notification Center notifications, localization beyond English.
 
 Clicking the menu bar item opens a panel (SwiftUI `MenuBarExtra` with `.window` style, or `NSStatusItem` plus an `NSPopover`) containing:
 
-- Mode switch: Single timer / Pomodoro.
+- Mode switch (Single timer / Pomodoro), shown only while idle.
+- The hero: a large countdown with a circular progress ring.
 - Single timer: preset buttons (default 25, 50 and 90 min, configurable) and a custom minutes field with a Start button.
-- Pomodoro: Start focus button, plus the current cycle counter (e.g. `Focus 2 of 4`).
+- Pomodoro: Start focus button, plus cycle progress dots (filled for completed focus sessions, the current one outlined; accessibility label `Focus k of N`).
 - While running: Pause/Resume, Stop, +5 min.
 - Settings... and Quit.
 
@@ -48,10 +49,13 @@ Clicking the menu bar item opens a panel (SwiftUI `MenuBarExtra` with `.window` 
 - Background: a vertical linear gradient. Black at about 85% opacity at the bottom edge, fading smoothly to fully transparent
   at the top edge. Window `isOpaque = false`, `backgroundColor = .clear`.
 - Content centered on screen: a large title ("Time's up" / "Focus done" / "Break over"), the length of the ended
-  session, and the action buttons. A subtle rounded dark material plate behind the text keeps it readable when the
-  top of the screen is transparent.
+  session, and the action buttons. There is no plate; a soft text shadow keeps the text readable when the top of the
+  screen is transparent.
+- Buttons are capsules: primary filled white, secondary glass/translucent, with SF Symbols.
 - Keyboard: Return = primary action (Single timer: Dismiss; Pomodoro: next phase). Esc = Dismiss/Stop.
   The app must activate (`NSApp.activate`) so the overlay gets key focus. Borderless windows need `canBecomeKey` overridden to true.
+- A small keyboard hint sits under the buttons.
+- Content enters with a fade plus a slight scale/offset animation after the 0.3 s window fade.
 - Sound: a system sound (e.g. `NSSound(named: "Glass")`) plays when the alert appears and repeats every ~4 s
   until it is dismissed. A setting (default ON) turns it off.
 - Fade in over ~0.3 s.
@@ -147,10 +151,19 @@ The UI and overlay are verified by building, launching and inspecting them on th
 3. Start a 1-minute custom timer: the menu bar counts down, and at 0:00 the gradient overlay appears on every display with
    centered content, the sound repeats, and Return/Esc/buttons dismiss it.
 4. Sound OFF in Settings: the overlay is silent.
-5. Pomodoro with 1-minute test durations: phase prefix, cycle counter and alert buttons behave as in 2.2.
+5. Pomodoro with 1-minute test durations: phase prefix, cycle dots and alert buttons behave as in 2.2.
 6. Launch-at-login toggle registers (check System Settings > Login Items).
 7. App icon visible in Finder `/Applications` and the Apps / Launchpad view.
 8. Human gate: the user confirms 3-7 on their machine.
 9. After the gate: public GitHub repo `gabrielinthebackrow/focus-timer`, MIT, README with screenshot + build/install
    instructions + Gatekeeper note (unsigned: right click > Open, or `xattr -dr com.apple.quarantine`),
    GitHub Release v1.0.0 with a zipped ad-hoc signed `FocusTimer.app`.
+
+## 5. v1.0.0 redesign notes
+
+- Modern macOS 26/27 look.
+- Liquid Glass (`.glassEffect`, `.glass` / `.glassProminent`) behind `if #available(macOS 26, *)`, with material or bordered fallbacks on macOS 14-15.
+- Overlay plate removed.
+- Panel ring, cycle dots and icon buttons.
+- Settings is a grouped `Form` with helper text.
+- No behavior changes, `FocusCore` untouched.
