@@ -7,7 +7,7 @@ import Observation
 
     init() {}
 
-    var isEnabled: Bool { status == .enabled }
+    var isEnabled: Bool { status == .enabled || status == .requiresApproval }
     var requiresApproval: Bool { status == .requiresApproval }
 
     var statusText: String {

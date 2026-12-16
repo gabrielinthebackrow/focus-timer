@@ -24,8 +24,12 @@ public struct TimerEngine: Sendable {
 
     public mutating func pause() {
         guard case let .running(endDate) = state else { return }
-        let remaining = max(0, endDate.timeIntervalSince(clock()))
-        state = .paused(remaining: remaining)
+        let now = clock()
+        if now >= endDate {
+            state = .finished
+            return
+        }
+        state = .paused(remaining: endDate.timeIntervalSince(now))
     }
 
     public mutating func resume() {

@@ -47,6 +47,10 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 380)
         .onAppear { launch.refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { notification in
+            guard let window = notification.object as? NSWindow, window.title == "FocusTimer Settings" else { return }
+            launch.refresh()
+        }
     }
 
     private func presetBinding(_ index: Int) -> Binding<Int> {

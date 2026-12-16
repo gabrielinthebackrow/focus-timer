@@ -24,7 +24,9 @@ final class AppModel {
         didSet {
             guard preferences != oldValue else { return }
             preferences.save(to: UserDefaults.standard)
-            cycle.sessionsBeforeLongBreak = preferences.sessionsBeforeLongBreak
+            if engine.state == .idle {
+                cycle.sessionsBeforeLongBreak = preferences.sessionsBeforeLongBreak
+            }
         }
     }
 
@@ -73,14 +75,18 @@ final class AppModel {
         )
     }
 
+    nonisolated static let customMinutesRange = 1...600
+
     func startSingle(minutes: Int) {
-        guard minutes >= 1 else { return }
+        guard engine.state == .idle, Self.customMinutesRange.contains(minutes) else { return }
         activeIsPomodoro = false
-        engine.start(duration: TimeInterval(minutes * 60))
+        engine.start(duration: TimeInterval(minutes) * 60)
         now = Date()
     }
 
     func startFocus() {
+        guard engine.state == .idle else { return }
+        cycle.sessionsBeforeLongBreak = preferences.sessionsBeforeLongBreak
         activeIsPomodoro = true
         engine.start(duration: preferences.duration(of: cycle.phase))
         now = Date()
@@ -89,6 +95,11 @@ final class AppModel {
     func togglePause() {
         if engine.isRunning {
             engine.pause()
+            if engine.state == .finished {
+                now = Date()
+                finish()
+                return
+            }
         } else if engine.isPaused {
             engine.resume()
         }
@@ -98,6 +109,7 @@ final class AppModel {
     func stop() {
         engine.stop()
         cycle.reset()
+        cycle.sessionsBeforeLongBreak = preferences.sessionsBeforeLongBreak
         overlay.hide()
         activeIsPomodoro = false
         now = Date()
@@ -128,7 +140,11 @@ final class AppModel {
                 primary: OverlayAction(title: next == .focus ? "Start focus" : "Start break") { [weak self] in
                     MainActor.assumeIsolated {
                         guard let self else { return }
+                        let previousPhase = self.cycle.phase
                         self.cycle.advance()
+                        if previousPhase == .longBreak {
+                            self.cycle.sessionsBeforeLongBreak = self.preferences.sessionsBeforeLongBreak
+                        }
                         self.engine.start(duration: self.preferences.duration(of: self.cycle.phase))
                         self.now = Date()
                     }

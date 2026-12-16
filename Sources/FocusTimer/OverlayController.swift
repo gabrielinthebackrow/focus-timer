@@ -130,6 +130,8 @@ private final class OverlayWindow: NSWindow {
             guard let self else { return event }
             let keyCode = event.keyCode
             let handled = MainActor.assumeIsolated { () -> Bool in
+                guard let eventWindow = event.window,
+                      self.windows.contains(where: { $0 === eventWindow }) else { return false }
                 switch keyCode {
                 case 36, 76:
                     guard let content = self.content else { return false }

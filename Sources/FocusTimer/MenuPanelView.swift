@@ -5,7 +5,13 @@ import SwiftUI
 
 @Observable
 private final class CustomMinutes {
-    var value = 25
+    var text = "25"
+
+    var minutes: Int? {
+        guard let value = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),
+              AppModel.customMinutesRange.contains(value) else { return nil }
+        return value
+    }
 }
 
 struct MenuPanelView: View {
@@ -36,7 +42,10 @@ struct MenuPanelView: View {
                     if model.cycle.phase == .focus {
                         counterText
                     } else {
-                        Text(model.cycle.phase == .shortBreak ? "Short break" : "Long break")
+                        HStack {
+                            Text(model.cycle.phase == .shortBreak ? "Short break" : "Long break")
+                            counterText
+                        }
                     }
                 }
 
@@ -51,7 +60,7 @@ struct MenuPanelView: View {
                         model.addFiveMinutes()
                     }
                 }
-            } else if model.mode == .single {
+            } else if model.engine.state == .idle && model.mode == .single {
                 HStack {
                     ForEach(Array(model.preferences.presets.enumerated()), id: \.offset) { _, minutes in
                         Button("\(minutes) min") {
@@ -60,14 +69,16 @@ struct MenuPanelView: View {
                     }
                 }
                 HStack {
-                    TextField("Minutes", value: $customMinutes.value, format: .number)
+                    TextField("Minutes", text: $customMinutes.text)
                         .frame(width: 70)
                     Button("Start") {
-                        model.startSingle(minutes: customMinutes.value)
+                        if let minutes = customMinutes.minutes {
+                            model.startSingle(minutes: minutes)
+                        }
                     }
-                    .disabled(customMinutes.value < 1)
+                    .disabled(customMinutes.minutes == nil)
                 }
-            } else {
+            } else if model.engine.state == .idle {
                 Button("Start focus") {
                     model.startFocus()
                 }
@@ -96,6 +107,6 @@ struct MenuPanelView: View {
     }
 
     private var counterText: some View {
-        Text("Focus \(model.cycle.focusIndex) of \(model.preferences.sessionsBeforeLongBreak)")
+        Text("Focus \(model.cycle.focusIndex) of \(model.cycle.sessionsBeforeLongBreak)")
     }
 }

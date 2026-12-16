@@ -288,4 +288,12 @@ final class TestClock: @unchecked Sendable {
         clock.advance(50)
         #expect(engine.tick() == true)
     }
+
+    @Test func pauseAtDeadlineFinishes() {
+        var engine = makeEngine()
+        engine.start(duration: 100)
+        clock.advance(100)
+        engine.pause()
+        #expect(engine.state == .finished)
+    }
 }
