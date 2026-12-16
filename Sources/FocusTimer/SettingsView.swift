@@ -75,7 +75,7 @@ struct SettingsView: View {
                             .monospacedDigit()
                             .contentTransition(.numericText())
                             .frame(minWidth: 60, alignment: .trailing)
-                        Stepper("", value: $preferences.sessionsBeforeLongBreak, in: 1...12)
+                        Stepper("Long break after", value: $preferences.sessionsBeforeLongBreak, in: 1...12)
                             .labelsHidden()
                     }
                 }
@@ -108,7 +108,7 @@ struct SettingsView: View {
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .frame(minWidth: 52, alignment: .trailing)
-                Stepper("", value: value, in: range)
+                Stepper(title, value: value, in: range)
                     .labelsHidden()
             }
         }

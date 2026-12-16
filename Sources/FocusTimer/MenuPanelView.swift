@@ -32,8 +32,8 @@ struct MenuPanelView: View {
             controls(customText: $customMinutes.text)
             footer
         }
-        .frame(width: 300)
         .padding(18)
+        .frame(width: 300)
     }
 
     private var header: some View {
